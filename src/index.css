@@ -1,0 +1,553 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Self-hosted display faces.
+   Relative url() only: Vite fingerprints these and emits relative CSS URLs,
+   which is what keeps them resolving on a GitHub Pages subpath.
+--------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'Sacramento';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/sacramento-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Poiret One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/poiret-one-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
+/* ---------------------------------------------------------------------------
+   Colour tokens.
+   Space-separated RGB triplets, so Tailwind's `rgb(var(--c-x) / <alpha-value>)`
+   mapping lets every token take an opacity modifier (bg-surface/70 etc.).
+--------------------------------------------------------------------------- */
+:root {
+  /* dark — the default */
+  --c-surface: 5 5 7;
+  --c-onsurface: 246 242 234;
+  --c-alt: 10 10 13;
+  --c-onalt: 246 242 234;
+  --c-gold: 232 219 160;
+  --c-gold-light: 244 236 196;
+  --c-card: 251 249 245;
+  --c-oncard: 21 19 17;
+  --c-blue: 93 173 226;
+  --c-coral: 232 129 92;
+  --c-pink: 226 106 168;
+  --c-green: 138 201 122;
+}
+
+:root[data-theme='light'] {
+  --c-surface: 244 241 235;
+  --c-onsurface: 28 24 19;
+  --c-alt: 236 232 224;
+  --c-onalt: 28 24 19;
+  --c-gold: 156 119 51;
+  --c-gold-light: 190 150 76;
+  --c-card: 255 255 255;
+  --c-oncard: 26 22 17;
+  --c-blue: 42 114 168;
+  --c-coral: 185 84 48;
+  --c-pink: 178 62 122;
+  --c-green: 74 138 62;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-surface font-body text-onsurface antialiased;
+    /* 400ms so a theme switch reads as a dissolve rather than a hard cut. */
+    transition: background-color 400ms ease, color 400ms ease;
+    overflow-x: hidden;
+  }
+
+  /* Several controls are gold-on-dark with no border, so the UA's default
+     focus ring is effectively invisible. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-gold));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Image save deterrence.
+     This blocks the easy paths — long-press "Save Image", right-click "Save
+     image as", and drag-out — paired with draggable={false} and an
+     onContextMenu preventDefault on each <img>. It is a deterrent, not
+     protection: it cannot stop a screenshot, View Source, or opening the file
+     URL directly. Anything the browser renders is already on the device. */
+  img {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Section titles.
+--------------------------------------------------------------------------- */
+.wordmark {
+  font-family: 'Poiret One', system-ui, sans-serif;
+  text-transform: lowercase;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  color: rgb(var(--c-gold-light));
+  /* text-shadow, not a blur/drop-shadow filter: same backlit look with no
+     composited layer. See the compositing rule. */
+  text-shadow: 0 0 26px rgba(244, 236, 196, 0.4), 0 0 70px rgba(232, 219, 160, 0.22);
+}
+:root[data-theme='light'] .wordmark {
+  color: rgb(var(--c-gold));
+  text-shadow: none;
+}
+
+/* ---------------------------------------------------------------------------
+   The bokeh field — one continuous defocused night-city place behind the whole
+   home page, so scrolling moves content over a single ground rather than past
+   a stack of separately-painted panels.
+--------------------------------------------------------------------------- */
+.bokeh-field {
+  position: fixed;
+  inset: -10%;
+  z-index: 0;
+  pointer-events: none;
+  background-color: rgb(var(--c-surface));
+  background-repeat: no-repeat;
+  /* Ten stacked radial gradients. `closest-side` and centred in their own box
+     so each reaches full transparency exactly at the box edge — off-centre
+     circles leave a hard rectangular cut where the box ends before the colour
+     has faded. Built from gradients, not a blurred photo: a gradient is
+     already soft, so this needs no filter, costs no bytes, and fits any
+     screen. */
+  background-image:
+    radial-gradient(circle closest-side, rgba(93, 173, 226, 0.29), rgba(93, 173, 226, 0) 100%),
+    radial-gradient(circle closest-side, rgba(244, 236, 196, 0.26), rgba(244, 236, 196, 0) 100%),
+    radial-gradient(circle closest-side, rgba(226, 106, 168, 0.22), rgba(226, 106, 168, 0) 100%),
+    radial-gradient(circle closest-side, rgba(232, 129, 92, 0.21), rgba(232, 129, 92, 0) 100%),
+    radial-gradient(circle closest-side, rgba(138, 201, 122, 0.17), rgba(138, 201, 122, 0) 100%),
+    radial-gradient(circle closest-side, rgba(232, 219, 160, 0.21), rgba(232, 219, 160, 0) 100%),
+    radial-gradient(circle closest-side, rgba(226, 106, 168, 0.16), rgba(226, 106, 168, 0) 100%),
+    radial-gradient(circle closest-side, rgba(93, 173, 226, 0.17), rgba(93, 173, 226, 0) 100%),
+    radial-gradient(circle closest-side, rgba(244, 236, 196, 0.15), rgba(244, 236, 196, 0) 100%),
+    radial-gradient(circle closest-side, rgba(138, 201, 122, 0.14), rgba(138, 201, 122, 0) 100%);
+  background-size:
+    52vmax 52vmax, 38vmax 38vmax, 34vmax 34vmax, 42vmax 42vmax, 30vmax 30vmax,
+    36vmax 36vmax, 28vmax 28vmax, 33vmax 33vmax, 22vmax 22vmax, 25vmax 25vmax;
+  background-position:
+    6% 6%, 84% 3%, 64% 22%, 14% 34%, 92% 44%,
+    38% 58%, 2% 72%, 70% 80%, 46% 14%, 26% 92%;
+  animation: bokehDrift 46s ease-in-out infinite alternate; /* transform only */
+}
+
+/* Sits OVER the lights, not under. Without this veil the colour washes across
+   the viewport and every piece of text loses its ground — the look becomes a
+   black page with bright points in it, not a coloured haze. */
+.bokeh-field::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 90% 70% at 50% 45%,
+    rgba(5, 5, 7, 0.34) 0%,
+    rgba(5, 5, 7, 0.72) 70%,
+    rgba(5, 5, 7, 0.88) 100%
+  );
+}
+:root[data-theme='light'] .bokeh-field::after {
+  background: none;
+}
+:root[data-theme='light'] .bokeh-field {
+  opacity: 0.22;
+}
+
+@keyframes bokehDrift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-2.5%, -2%, 0) scale(1.08);
+  }
+}
+
+/* Section corner fall-off. A neutral dim on paper produces grubby grey
+   corners, so the light variant warms instead. */
+.page-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 78% 62% at 50% 50%,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.28) 72%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+:root[data-theme='light'] .page-vignette {
+  background: radial-gradient(
+    ellipse 78% 62% at 50% 50%,
+    rgba(255, 248, 232, 0) 0%,
+    rgba(190, 150, 76, 0.07) 72%,
+    rgba(156, 119, 51, 0.14) 100%
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   Intro sequence.
+--------------------------------------------------------------------------- */
+.intro-city {
+  transform: scale(1.06); /* base matches the animation's last frame */
+  animation: introCityFocus 3400ms cubic-bezier(0.16, 0.84, 0.34, 1) both;
+}
+/* The animation is REMOVED, not reversed or zeroed: a filter that outlives its
+   animation pins the element to a composited layer that mobile browsers
+   rasterize at reduced resolution. Because the base transform equals the
+   animation's final frame, dropping it is seamless. */
+.intro-city.is-settled {
+  animation: none;
+  filter: none;
+  transform: scale(1);
+  transition: transform 20s linear; /* slow push-in */
+}
+@keyframes introCityFocus {
+  from {
+    opacity: 0;
+    filter: blur(22px) saturate(1.5);
+    transform: scale(1.22);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: scale(1.06);
+  }
+}
+
+.intro-char {
+  display: inline-block;
+  white-space: pre;
+  animation: introChar 900ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes introChar {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(18px) scale(1.14);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Words stay whole: the line opens at wide tracking, far too wide for a phone,
+   so it must wrap — but only between words, never mid-word. */
+.intro-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.intro-title {
+  letter-spacing: 0.22em;
+  transition: letter-spacing 1400ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.intro-title.is-settled {
+  letter-spacing: 0.06em;
+  animation: introGlint 2200ms ease-out 200ms both;
+}
+/* Strips the keyframes off every letter once the sweep has played. */
+.intro-title.is-settled .intro-char {
+  animation: none;
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+/* text-shadow, not a glow filter — same look, no composited layer. */
+@keyframes introGlint {
+  0% {
+    text-shadow: none;
+  }
+  35% {
+    text-shadow: 0 0 22px rgba(228, 201, 137, 0.75), 0 0 60px rgba(198, 161, 91, 0.35);
+  }
+  100% {
+    text-shadow: 0 0 26px rgba(198, 161, 91, 0.22);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Split-flap countdown.
+--------------------------------------------------------------------------- */
+.flip-unit {
+  perspective: 900px;
+}
+.flip-card {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.flip-card.is-flipping {
+  transform: rotateX(-180deg);
+}
+/* The card carries a permanent transition, so simply removing .is-flipping
+   eases it BACKWARD over another 550ms — every tick would read as a flip
+   followed by a visible reverse spin. The snap-back must be instant. */
+.flip-card.is-resetting {
+  transition: none;
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  backface-visibility: hidden;
+}
+.flip-face-back {
+  transform: rotateX(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-card {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Blind item flip cards.
+--------------------------------------------------------------------------- */
+.blind-card {
+  perspective: 1200px;
+}
+.blind-inner {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.blind-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+.blind-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.blind-face-back {
+  transform: rotateY(180deg);
+}
+
+/* ---------------------------------------------------------------------------
+   The RSVP call to action. box-shadow only, so it animates for free and
+   promotes no layer.
+--------------------------------------------------------------------------- */
+.rsvp-cta {
+  animation: rsvpPulse 3.2s ease-in-out infinite;
+}
+@keyframes rsvpPulse {
+  0%,
+  100% {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(232, 219, 160, 0.42);
+  }
+  55% {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 14px rgba(232, 219, 160, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-cta {
+    animation: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Marquee, scroll cue, grain and confetti.
+--------------------------------------------------------------------------- */
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 38s linear infinite;
+}
+@keyframes tickerScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes scrollTrace {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+    opacity: 0;
+  }
+  35% {
+    transform: scaleY(1);
+    transform-origin: top;
+    opacity: 1;
+  }
+  65% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    opacity: 0;
+  }
+}
+.scroll-trace {
+  animation: scrollTrace 2400ms ease-in-out infinite;
+}
+
+@keyframes nudgeDown {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+.nudge-down {
+  animation: nudgeDown 2000ms ease-in-out infinite;
+}
+
+@keyframes grainShift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-2%, 1%, 0);
+  }
+  50% {
+    transform: translate3d(1%, -2%, 0);
+  }
+  75% {
+    transform: translate3d(2%, 1%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+.film-grain {
+  animation: grainShift 6s steps(4, end) infinite;
+}
+
+@keyframes sealPulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.seal-pulse {
+  animation: sealPulse 2600ms ease-in-out infinite;
+}
+
+@keyframes confettiFall {
+  from {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(var(--drift, 0px), 110vh, 0) rotate(720deg);
+    opacity: 0;
+  }
+}
+.confetti-piece {
+  animation: confettiFall var(--dur, 2600ms) cubic-bezier(0.3, 0.6, 0.5, 1) forwards;
+}
+
+/* ---------------------------------------------------------------------------
+   Reduced motion. Stand everything down and clamp any stragglers.
+--------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .bokeh-field,
+  .ticker-track,
+  .scroll-trace,
+  .nudge-down,
+  .film-grain,
+  .seal-pulse,
+  .confetti-piece,
+  .intro-city,
+  .intro-char,
+  .intro-title.is-settled {
+    animation: none !important;
+  }
+  .intro-city {
+    transform: scale(1);
+    filter: none;
+    transition: none;
+  }
+  .intro-char {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* The hold-to-open fill is progress feedback, not decoration: clamping it
+     would show a full bar the instant a finger lands while the timer still
+     wants the full hold. --hold-dur is set inline from the same holdMs the
+     timer uses, so the bar and the timer cannot drift apart. */
+  .hold-fill {
+    transition-duration: var(--hold-dur, 1100ms) !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Hero scrim.
+   The hero is photo-backed but is NOT one of the fixed-dark cinematic moments
+   (those are the cover, the intro and the paper dispatch card). It follows the
+   theme, so light mode lightens the scrim instead of merely swapping which
+   half of the page is dark.
+--------------------------------------------------------------------------- */
+.scrim-hero {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 8, 8, 0.8) 0%,
+    rgba(8, 8, 8, 0.55) 50%,
+    rgba(8, 8, 8, 0.9) 100%
+  );
+}
+:root[data-theme='light'] .scrim-hero {
+  background: linear-gradient(
+    180deg,
+    rgba(244, 241, 235, 0.88) 0%,
+    rgba(244, 241, 235, 0.74) 50%,
+    rgba(244, 241, 235, 0.95) 100%
+  );
+}
